@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>交易员的三个反直觉真相</title>
+<style>
+/* ── Reset & Tokens ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --night:    #0d0f11;
+  --night-2:  #141618;
+  --night-3:  #1c1f23;
+  --night-4:  #252a2f;
+  --night-5:  #2e343b;
+  --wire:     #333940;
+  --mist:     #5a6370;
+  --ash:      #8a939e;
+  --silver:   #b8c0cb;
+  --snow:     #e8ecf0;
+  --white:    #f5f7fa;
+
+  /* accents */
+  --gold:     #c8922a;
+  --gold-dim: #7a5518;
+  --gold-bg:  #1a1408;
+  --teal:     #2a8c7a;
+  --teal-dim: #1a5549;
+  --teal-bg:  #081310;
+  --red:      #c03535;
+  --red-dim:  #7a1f1f;
+  --red-bg:   #130808;
+  --blue:     #3a7abf;
+  --blue-dim: #1f4a7a;
+  --blue-bg:  #080d13;
+
+  /* themes per section */
+  --c1: var(--gold);
+  --c1-dim: var(--gold-dim);
+  --c1-bg: var(--gold-bg);
+  --c2: var(--teal);
+  --c2-dim: var(--teal-dim);
+  --c2-bg: var(--teal-bg);
+  --c3: var(--blue);
+  --c3-dim: var(--blue-dim);
+  --c3-bg: var(--blue-bg);
+
+  --serif: 'Georgia', 'Noto Serif SC', 'Times New Roman', serif;
+  --sans:  'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
+  --mono:  'SF Mono', 'Fira Code', 'Consolas', monospace;
+
+  --r-sm: 3px;
+  --r-md: 6px;
+  --r-lg: 10px;
+}
+
+html { font-size: 16px; scroll-behavior: smooth; }
+
+body {
+  background: var(--night);
+  color: var(--snow);
+  font-family: var(--sans);
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Layout ── */
+.wrap { max-width: 780px; margin: 0 auto; padding: 0 2rem; }
+
+/* ── Top bar ── */
+.topbar {
+  border-bottom: 1px solid var(--wire);
+  padding: .9rem 0;
+  position: sticky;
+  top: 0;
+  background: rgba(13,15,17,.92);
+  backdrop-filter: blur(8px);
+  z-index: 100;
+}
+.topbar .wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.topbar-label {
+  font-size: 11px;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: var(--mist);
+}
+.topbar-nav {
+  display: flex;
+  gap: 1.5rem;
+  list-style: none;
+}
+.topbar-nav a {
+  font-size: 11px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--mist);
+  text-decoration: none;
+  transition: color .2s;
+}
+.topbar-nav a:hover { color: var(--snow); }
+
+/* ── Hero ── */
+.hero {
+  padding: 6rem 0 5rem;
+  border-bottom: 1px solid var(--wire);
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 50% at 80% 50%, rgba(200,146,42,.06) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 60% at 10% 80%, rgba(42,140,122,.04) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-kicker {
+  font-size: 11px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+}
+.hero-kicker::before {
+  content: '';
+  display: block;
+  width: 32px;
+  height: 1px;
+  background: var(--gold);
+}
+.hero-h1 {
+  font-family: var(--serif);
+  font-size: clamp(2.25rem, 5.5vw, 3.5rem);
+  font-weight: normal;
+  line-height: 1.15;
+  color: var(--white);
+  margin-bottom: 1.75rem;
+  max-width: 640px;
+}
+.hero-h1 em {
+  font-style: normal;
+  color: var(--gold);
+}
+.hero-deck {
+  font-size: 1.0625rem;
+  color: var(--silver);
+  line-height: 1.85;
+  max-width: 560px;
+  margin-bottom: 3rem;
+}
+.hero-index {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--wire);
+  border: 1px solid var(--wire);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  max-width: 560px;
+}
+.hi-cell {
+  background: var(--night-2);
+  padding: 1rem 1.25rem;
+  text-decoration: none;
+  display: block;
+  transition: background .2s;
+}
+.hi-cell:hover { background: var(--night-3); }
+.hi-num {
+  font-family: var(--serif);
+  font-size: 1.75rem;
+  font-weight: normal;
+  margin-bottom: .2rem;
+  display: block;
+}
+.hi-cell:nth-child(1) .hi-num { color: var(--gold); }
+.hi-cell:nth-child(2) .hi-num { color: var(--teal); }
+.hi-cell:nth-child(3) .hi-num { color: var(--blue); }
+.hi-title {
+  font-size: 12px;
+  color: var(--ash);
+  line-height: 1.5;
+  display: block;
+}
+
+/* ── Chapter Sections ── */
+.chapter {
+  padding: 5rem 0;
+  border-bottom: 1px solid var(--wire);
+  position: relative;
+}
+
+.chapter-header {
+  margin-bottom: 3rem;
+}
+.ch-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  margin-bottom: 1.25rem;
+}
+.ch-num {
+  font-family: var(--serif);
+  font-size: 3rem;
+  font-weight: normal;
+  line-height: 1;
+}
+.ch-tag {
+  font-size: 10px;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: var(--mist);
+  border: 1px solid var(--wire);
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+.ch-title {
+  font-family: var(--serif);
+  font-size: clamp(1.5rem, 4vw, 2.25rem);
+  font-weight: normal;
+  line-height: 1.25;
+  max-width: 580px;
+  margin-bottom: .75rem;
+}
+.ch-subtitle {
+  font-size: .9375rem;
+  color: var(--ash);
+  max-width: 520px;
+  line-height: 1.7;
+}
+
+/* Chapter accent colours */
+.chapter-1 .ch-num,
+.chapter-1 .ch-title em { color: var(--gold); }
+.chapter-2 .ch-num,
+.chapter-2 .ch-title em { color: var(--teal); }
+.chapter-3 .ch-num,
+.chapter-3 .ch-title em { color: var(--blue); }
+
+.chapter-1 .ch-eyebrow { border-left: 3px solid var(--gold); padding-left: .75rem; }
+.chapter-2 .ch-eyebrow { border-left: 3px solid var(--teal); padding-left: .75rem; }
+.chapter-3 .ch-eyebrow { border-left: 3px solid var(--blue); padding-left: .75rem; }
+
+/* ── Prose ── */
+.prose { max-width: 640px; }
+.prose p {
+  font-size: 1rem;
+  color: var(--silver);
+  line-height: 1.9;
+  margin-bottom: 1.25rem;
+}
+.prose p:last-child { margin-bottom: 0; }
+.prose strong { color: var(--snow); font-weight: 500; }
+
+/* ── Pull Quote ── */
+.pq {
+  margin: 2.5rem 0;
+  padding: 1.75rem 2rem;
+  position: relative;
+}
+.pq::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  border-radius: 2px;
+}
+.chapter-1 .pq { background: var(--gold-bg); }
+.chapter-1 .pq::before { background: var(--gold); }
+.chapter-2 .pq { background: var(--teal-bg); }
+.chapter-2 .pq::before { background: var(--teal); }
+.chapter-3 .pq { background: var(--blue-bg); }
+.chapter-3 .pq::before { background: var(--blue); }
+
+.pq-text {
+  font-family: var(--serif);
+  font-size: 1.125rem;
+  color: var(--snow);
+  line-height: 1.7;
+  font-style: italic;
+  margin-bottom: .6rem;
+}
+.pq-cite {
+  font-size: 11px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--mist);
+}
+
+/* ── Divider ── */
+.rule {
+  border: none;
+  border-top: 1px solid var(--wire);
+  margin: 2.5rem 0;
+}
+
+/* ── Sub heading ── */
+.sh {
+  font-size: 13px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--mist);
+  margin-bottom: 1.25rem;
+  margin-top: 2.5rem;
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+}
+.sh::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--wire);
+}
+
+/* ── Concept Cards (2-col grid) ── */
+.card-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--wire);
+  border: 1px solid var(--wire);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  margin: 1.5rem 0 2.5rem;
+}
+.card {
+  background: var(--night-2);
+  padding: 1.5rem;
+}
+.card.full { grid-column: 1 / -1; }
+.card.accent-gold { background: var(--gold-bg); }
+.card.accent-teal { background: var(--teal-bg); }
+.card.accent-blue { background: var(--blue-bg); }
+.card-tag {
+  font-size: 10px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--mist);
+  margin-bottom: .75rem;
+  display: block;
+}
+.card-title {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--snow);
+  margin-bottom: .5rem;
+  line-height: 1.35;
+}
+.card-body {
+  font-size: 13.5px;
+  color: var(--ash);
+  line-height: 1.8;
+}
+.card-body strong { color: var(--silver); font-weight: 500; }
+
+/* ── Timeline ── */
+.timeline {
+  position: relative;
+  padding-left: 2.25rem;
+  margin: 2rem 0;
+}
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 8px; top: 10px; bottom: 10px;
+  width: 1px;
+  background: var(--wire);
+}
+.tl-item {
+  position: relative;
+  margin-bottom: 2rem;
+}
+.tl-item:last-child { margin-bottom: 0; }
+.tl-dot {
+  position: absolute;
+  left: -2.25rem;
+  top: 5px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid var(--night);
+  background: var(--wire);
+}
+.tl-dot.gold { background: var(--gold); }
+.tl-dot.teal { background: var(--teal); }
+.tl-dot.blue { background: var(--blue); }
+.tl-dot.red  { background: var(--red);  }
+.tl-dot.ash  { background: var(--ash);  }
+.tl-phase { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--mist); margin-bottom: .3rem; }
+.tl-title { font-size: 15px; font-weight: 500; color: var(--snow); margin-bottom: .4rem; line-height: 1.35; }
+.tl-body { font-size: 13.5px; color: var(--ash); line-height: 1.8; max-width: 580px; }
+.tl-body strong { color: var(--silver); font-weight: 500; }
+
+/* ── Comparison ── */
+.compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--wire);
+  border: 1px solid var(--wire);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  margin: 2rem 0;
+}
+.cmp-col {}
+.cmp-head {
+  padding: .75rem 1.25rem;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.cmp-head.bad  { background: var(--red-dim);  color: #ffb3b3; }
+.cmp-head.good { background: var(--teal-dim); color: #a3d4c8; }
+.cmp-head.old  { background: var(--night-4);  color: var(--ash); }
+.cmp-head.new  { background: var(--blue-dim); color: #a3c4e0; }
+.cmp-items { border-top: none; }
+.cmp-item {
+  padding: .9rem 1.25rem;
+  font-size: 13.5px;
+  color: var(--ash);
+  line-height: 1.65;
+  border-bottom: 1px solid var(--wire);
+  background: var(--night-2);
+}
+.cmp-item:last-child { border-bottom: none; }
+.cmp-item.bad-bg  { background: var(--red-bg); }
+.cmp-item.good-bg { background: var(--teal-bg); }
+.cmp-item.old-bg  { background: var(--night-3); }
+.cmp-item.new-bg  { background: var(--blue-bg); }
+
+/* ── Steps / Playbook ── */
+.steps { margin: 2rem 0; }
+.step-row {
+  display: grid;
+  grid-template-columns: 2.75rem 1fr;
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+  align-items: start;
+}
+.step-row:last-child { margin-bottom: 0; }
+.step-circle {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  border: 1px solid var(--wire);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--serif);
+  font-size: 1.125rem;
+  color: var(--ash);
+  flex-shrink: 0;
+  background: var(--night-2);
+}
+.step-circle.gold { border-color: var(--gold-dim); color: var(--gold); background: var(--gold-bg); }
+.step-circle.teal { border-color: var(--teal-dim); color: var(--teal); background: var(--teal-bg); }
+.step-circle.blue { border-color: var(--blue-dim); color: var(--blue); background: var(--blue-bg); }
+.step-trigger {
+  display: inline-block;
+  font-size: 10px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  background: var(--night-4);
+  color: var(--mist);
+  padding: 2px 9px;
+  border-radius: 20px;
+  margin-bottom: .5rem;
+}
+.step-title {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--snow);
+  margin-bottom: .4rem;
+  line-height: 1.35;
+}
+.step-desc {
+  font-size: 13.5px;
+  color: var(--ash);
+  line-height: 1.8;
+}
+.step-desc strong { color: var(--silver); font-weight: 500; }
+
+/* ── Alert ── */
+.alert {
+  padding: 1.25rem 1.5rem;
+  border-radius: var(--r-md);
+  margin: 2rem 0;
+  border-left: 3px solid;
+  font-size: 13.5px;
+  line-height: 1.75;
+}
+.alert-title { font-size: 11px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; margin-bottom: .5rem; }
+.alert p { margin: 0; }
+.alert.warn  { background: var(--gold-bg); border-color: var(--gold); color: #c8a87a; }
+.alert.warn  .alert-title { color: var(--gold); }
+.alert.info  { background: var(--blue-bg); border-color: var(--blue); color: #7aace0; }
+.alert.info  .alert-title { color: var(--blue); }
+.alert.ok    { background: var(--teal-bg); border-color: var(--teal); color: #7ac8b8; }
+.alert.ok    .alert-title { color: var(--teal); }
+.alert.danger{ background: var(--red-bg);  border-color: var(--red);  color: #e08080; }
+.alert.danger .alert-title { color: var(--red); }
+
+/* ── Visual: frequency vs profit scatter concept ── */
+.freq-viz {
+  background: var(--night-2);
+  border: 1px solid var(--wire);
+  border-radius: var(--r-md);
+  padding: 1.5rem;
+  margin: 2rem 0;
+}
+.freq-viz-label { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--mist); margin-bottom: 1rem; }
+.freq-bars { display: flex; align-items: flex-end; gap: 8px; height: 120px; margin-bottom: .5rem; }
+.fb-group { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; }
+.fb-bar { width: 100%; border-radius: 2px 2px 0 0; }
+.fb-label { font-size: 10px; color: var(--mist); text-align: center; line-height: 1.3; }
+.freq-axis { display: flex; justify-content: space-between; font-size: 10px; color: var(--wire); padding-top: .5rem; border-top: 1px solid var(--wire); }
+.freq-caption { font-size: 12px; color: var(--ash); margin-top: .75rem; line-height: 1.6; }
+
+/* ── Reactive model diagram ── */
+.react-flow {
+  background: var(--night-2);
+  border: 1px solid var(--wire);
+  border-radius: var(--r-md);
+  padding: 1.5rem;
+  margin: 2rem 0;
+}
+.rf-label { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--mist); margin-bottom: 1.5rem; }
+.rf-row {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  margin-bottom: 1rem;
+}
+.rf-row:last-child { margin-bottom: 0; }
+.rf-box {
+  padding: .625rem 1rem;
+  border-radius: var(--r-sm);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+  flex: 1;
+}
+.rf-box.market { background: var(--night-4); color: var(--ash); border: 1px solid var(--wire); }
+.rf-box.check  { background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-dim); }
+.rf-box.yes    { background: var(--teal-bg); color: var(--teal); border: 1px solid var(--teal-dim); }
+.rf-box.no     { background: var(--red-bg);  color: var(--red);  border: 1px solid var(--red-dim); }
+.rf-box.wait   { background: var(--night-3); color: var(--mist); border: 1px solid var(--wire); }
+.rf-arrow { color: var(--wire); font-size: 18px; flex-shrink: 0; }
+.rf-note { font-size: 11px; color: var(--mist); line-height: 1.5; flex: 0 0 140px; }
+
+/* ── Final Summary ── */
+.finale {
+  background: var(--night-2);
+  border: 1px solid var(--wire);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  margin: 4rem 0 2rem;
+}
+.finale-header {
+  padding: 2rem 2.5rem;
+  border-bottom: 1px solid var(--wire);
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+}
+.finale-title {
+  font-family: var(--serif);
+  font-size: 1.375rem;
+  font-weight: normal;
+  color: var(--white);
+}
+.finale-tag {
+  font-size: 10px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--mist);
+}
+.finale-body {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--wire);
+}
+.finale-col {
+  background: var(--night-2);
+  padding: 2rem 1.75rem;
+}
+.finale-num {
+  font-family: var(--serif);
+  font-size: 2.25rem;
+  font-weight: normal;
+  margin-bottom: .75rem;
+  display: block;
+}
+.finale-col:nth-child(1) .finale-num { color: var(--gold); }
+.finale-col:nth-child(2) .finale-num { color: var(--teal); }
+.finale-col:nth-child(3) .finale-num { color: var(--blue); }
+.finale-col-title { font-size: 14px; font-weight: 500; color: var(--snow); margin-bottom: .5rem; }
+.finale-col-body { font-size: 13px; color: var(--ash); line-height: 1.75; }
+.finale-footer {
+  padding: 1.5rem 2.5rem;
+  border-top: 1px solid var(--wire);
+  font-size: 13.5px;
+  color: var(--mist);
+  line-height: 1.7;
+}
+.finale-footer strong { color: var(--silver); font-weight: 500; }
+
+/* ── Checklist ── */
+.checklist { list-style: none; margin: 1.5rem 0; }
+.checklist li {
+  display: flex;
+  align-items: flex-start;
+  gap: .75rem;
+  padding: .7rem 0;
+  border-bottom: 1px solid var(--wire);
+  font-size: 13.5px;
+  color: var(--ash);
+  line-height: 1.7;
+}
+.checklist li:last-child { border-bottom: none; }
+.checklist li::before {
+  content: '□';
+  color: var(--wire);
+  font-size: 1.1rem;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* ── Footer ── */
+.site-footer {
+  border-top: 1px solid var(--wire);
+  padding: 2rem 0;
+  margin-top: 0;
+}
+.site-footer .wrap {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.sf-note { font-size: 12px; color: var(--mist); max-width: 480px; line-height: 1.6; }
+.sf-tag  { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--wire); }
+
+/* ── Responsive ── */
+@media (max-width: 580px) {
+  .wrap { padding: 0 1.25rem; }
+  .hero { padding: 3.5rem 0 3rem; }
+  .hero-index { grid-template-columns: 1fr; }
+  .card-grid { grid-template-columns: 1fr; }
+  .compare { grid-template-columns: 1fr; }
+  .finale-body { grid-template-columns: 1fr; }
+  .rf-row { flex-wrap: wrap; }
+  .rf-note { flex: 1 1 100%; }
+  .topbar-nav { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- Topbar -->
+<header class="topbar">
+  <div class="wrap">
+    <span class="topbar-label">交易心理教学</span>
+    <nav>
+      <ul class="topbar-nav">
+        <li><a href="#ch1">心理 &gt; 技术</a></li>
+        <li><a href="#ch2">少做多赚</a></li>
+        <li><a href="#ch3">反应型交易</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+
+<!-- ── Hero ── -->
+<section class="hero">
+  <p class="hero-kicker">Funded Podcast Ep.5 · 三个核心原则</p>
+  <h1 class="hero-h1">交易员的<em>三个反直觉</em>真相</h1>
+  <p class="hero-deck">技术越好不代表赚越多。做得越多不代表赚得越多。越努力盯盘也不代表越成功。这三件事都违反直觉，却是职业交易员几乎一致承认的现实。</p>
+  <div class="hero-index">
+    <a href="#ch1" class="hi-cell">
+      <span class="hi-num">一</span>
+      <span class="hi-title">心理 &gt; 技术<br>为什么烂技术也能盈利</span>
+    </a>
+    <a href="#ch2" class="hi-cell">
+      <span class="hi-num">二</span>
+      <span class="hi-title">少做多赚<br>频率是隐藏的敌人</span>
+    </a>
+    <a href="#ch3" class="hi-cell">
+      <span class="hi-num">三</span>
+      <span class="hi-title">反应型交易<br>没有机会就不做</span>
+    </a>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     CHAPTER 1 — 心理 > 技术
+═══════════════════════════════════════════ -->
+<section class="chapter chapter-1" id="ch1">
+  <div class="chapter-header">
+    <div class="ch-eyebrow">
+      <span class="ch-num">一</span>
+      <span class="ch-tag">核心原则</span>
+    </div>
+    <h2 class="ch-title">心理 &gt; 技术：<em>为什么烂技术也能盈利</em></h2>
+    <p class="ch-subtitle">大多数交易员把 80% 的时间花在策略研究上，却对自己的情绪状态一无所知。Desi 说了一句话，几乎颠覆了很多人的认知框架。</p>
+  </div>
+
+  <div class="pq">
+    <p class="pq-text">"宁可要一个技术很烂但心理好的人，他能盈利。要一个技术完美但心理差的人，他一定亏损。"</p>
+    <span class="pq-cite">— Desi Trades，Funded Podcast Ep.5</span>
+  </div>
+
+  <p class="sh">这是什么意思</p>
+  <div class="prose">
+    <p>这句话听起来很反直觉，但背后有清晰的逻辑。<strong>技术策略给你的是一个正期望值的系统</strong>——比如你的策略胜率 65%，平均盈亏比 1.5:1。这个系统长期运行下去，数学上你应该盈利。</p>
+    <p>但"长期运行"这四个字需要一个前提：<strong>你必须严格执行它，不跳过止损，不随意加仓，不因为情绪改变仓位大小</strong>。而这些，恰恰是心理控制的范畴，跟技术本身没有关系。</p>
+    <p>换句话说，技术决定了你的系统有没有正期望值。心理决定了你能不能实际提取这个正期望值。两者缺一不可，但大多数人的短板不是技术，而是心理。</p>
+  </div>
+
+  <p class="sh">为什么技术好的人反而容易亏</p>
+  <div class="card-grid">
+    <div class="card">
+      <span class="card-tag">陷阱 A</span>
+      <p class="card-title">过度分析导致过度交易</p>
+      <p class="card-body">技术研究越深入，你找到的"信号"就越多。每一个信号都看起来有依据，于是你越来越频繁入场。但市场上大多数时候没有高质量机会——频繁入场等于主动把自己放在劣势环境里交易。</p>
+    </div>
+    <div class="card">
+      <span class="card-tag">陷阱 B</span>
+      <p class="card-title">对策略的"自信"掩盖了风险意识</p>
+      <p class="card-body">你认为自己研究很深，所以这笔交易"一定有道理"。这种自信会让你在亏损时拒绝止损（"等等，我的分析没问题，它会回来的"），最终把小亏损养成大亏损。</p>
+    </div>
+    <div class="card">
+      <span class="card-tag">陷阱 C</span>
+      <p class="card-title">研究策略比面对自己的情绪更舒服</p>
+      <p class="card-body">研究新的指标、新的形态、新的框架——这些事情都有确定性的结果，给人一种"进步感"。面对自己的情绪弱点则是痛苦的、模糊的。所以大多数人宁愿多学一个技术指标，而不去认真写交易日志。</p>
+    </div>
+    <div class="card accent-gold">
+      <span class="card-tag">真正的问题</span>
+      <p class="card-title">你不是因为技术太差而亏损的</p>
+      <p class="card-body"><strong>如果你已经有一套正期望值策略，却持续亏损，几乎可以确定问题在执行，不在系统本身。</strong>执行问题的根源是心理，而不是你还没找到更好的技术指标。</p>
+    </div>
+  </div>
+
+  <p class="sh">技术好但心理差 vs 技术烂但心理好</p>
+  <div class="compare">
+    <div class="cmp-col">
+      <div class="cmp-head bad">❌ 技术好 · 心理差</div>
+      <div class="cmp-items">
+        <div class="cmp-item bad-bg">有完整的入场逻辑，但亏损时会"再等一下"，不执行止损</div>
+        <div class="cmp-item bad-bg">研究了很多形态，每天都能找到理由入场，导致过度交易</div>
+        <div class="cmp-item bad-bg">赢了一笔后加仓，认为"状态好"，然后把利润亏光</div>
+        <div class="cmp-item bad-bg">连续亏损后改变策略，越改越乱，最终不知道自己在做什么</div>
+      </div>
+    </div>
+    <div class="cmp-col">
+      <div class="cmp-head good">✓ 技术烂 · 心理好</div>
+      <div class="cmp-items">
+        <div class="cmp-item good-bg">入场信号很简单，但每次止损打了就止，不拖延，不等待</div>
+        <div class="cmp-item good-bg">只做自己认识的形态，不懂的坚决不做，减少了很多低质量交易</div>
+        <div class="cmp-item good-bg">连赢之后仓位保持不变，不情绪化加码</div>
+        <div class="cmp-item good-bg">连亏之后仍然按计划执行，不改变策略，等待统计优势发挥</div>
+      </div>
+    </div>
+  </div>
+
+  <p class="sh">怎么做：建立心理训练习惯</p>
+  <div class="steps">
+    <div class="step-row">
+      <div class="step-circle gold">1</div>
+      <div>
+        <span class="step-trigger">每天收盘后</span>
+        <p class="step-title">写情绪日志，不只是交易结果</p>
+        <p class="step-desc">记录：今天亏损时，我的第一反应是什么？有没有拖延止损？有没有因为情绪改变仓位？这些问题的答案比盈亏数字更重要。<strong>技术进步是学出来的，心理进步是观察自己观察出来的。</strong></p>
+      </div>
+    </div>
+    <div class="step-row">
+      <div class="step-circle gold">2</div>
+      <div>
+        <span class="step-trigger">连续亏损3次后</span>
+        <p class="step-title">强制停止交易，做执行质量复盘</p>
+        <p class="step-desc">连续3次亏损不是去改策略的信号，而是去检查执行的信号。问自己：这3次亏损，止损有没有被正确执行？仓位有没有按规则确定？如果执行没问题，这3次亏损是统计正常范围，继续即可。<strong>如果执行出了问题，那才是需要解决的事。</strong></p>
+      </div>
+    </div>
+    <div class="step-row">
+      <div class="step-circle gold">3</div>
+      <div>
+        <span class="step-trigger">长期习惯</span>
+        <p class="step-title">把"我感觉这笔会赢"当成危险信号，而不是入场理由</p>
+        <p class="step-desc">直觉本身不是问题，但"感觉会赢"这个状态容易让你忽视入场条件不够严格的问题。<strong>正确的流程是：先检查客观入场条件，再评估风险回报比，最后执行。</strong>感觉可以让你注意到某个机会，但不应该是最终决策者。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="alert warn">
+    <p class="alert-title">关键认知</p>
+    <p>如果你已经有一套回测过的策略，但仍然持续亏损，<strong>先不要换策略，先检查执行日志</strong>。90% 的情况下你会发现：是某几次关键的止损没有执行，或者某几次情绪化加仓导致了大部分亏损。解决这个问题，比找一个"更好的策略"更直接有效。</p>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     CHAPTER 2 — 少做多赚
+═══════════════════════════════════════════ -->
+<section class="chapter chapter-2" id="ch2">
+  <div class="chapter-header">
+    <div class="ch-eyebrow">
+      <span class="ch-num">二</span>
+      <span class="ch-tag">核心原则</span>
+    </div>
+    <h2 class="ch-title">少做多赚：<em>频率是隐藏的敌人</em></h2>
+    <p class="ch-subtitle">Brian 用一句话总结了他最重要的领悟："speed up by slowing down，the less I do, the more I make." 这不是一句格言，而是从亏损中硬学出来的规律。</p>
+  </div>
+
+  <div class="pq">
+    <p class="pq-text">"减少交易频率之后，我的盈利反而上去了。我做得越少，赚得越多。这违反了我最初对交易的所有认知。"</p>
+    <span class="pq-cite">— Brian Stonk，Funded Podcast Ep.5</span>
+  </div>
+
+  <p class="sh">为什么多交易反而亏更多</p>
+  <div class="prose">
+    <p>新手交易员的直觉是：机会越多越好，入场越多收益越高。这在大多数职业里都是正确的——工时越长，产出越多。但交易市场不是这样运作的。</p>
+    <p>市场在一天中只有少数几个时间段处于"高质量机会"状态。<strong>大部分时间，市场处于噪音、震荡、或者方向不明的状态</strong>。在这些时段入场，不是在利用你的策略优势，而是在随机押注。</p>
+    <p>更重要的是，<strong>每增加一笔交易，你就增加了一次情绪波动的机会</strong>。每一笔入场都需要你作一个判断，每一笔亏损都会影响下一笔的情绪状态。交易频率越高，累积的情绪负担越重，执行质量越低。</p>
+  </div>
+
+  <!-- Frequency vs Profit Visual -->
+  <div class="freq-viz">
+    <p class="freq-viz-label">交易频率 vs 平均质量示意图</p>
+    <div class="freq-bars">
+      <div class="fb-group">
+        <div class="fb-bar" style="height:100px; background: var(--teal); opacity:.9; border-radius: 2px 2px 0 0;"></div>
+        <span class="fb-label">每天<br>1–2笔</span>
+      </div>
+      <div class="fb-group">
+        <div class="fb-bar" style="height:80px; background: var(--teal); opacity:.7; border-radius: 2px 2px 0 0;"></div>
+        <span class="fb-label">每天<br>3–4笔</span>
+      </div>
+      <div class="fb-group">
+        <div class="fb-bar" style="height:55px; background: var(--gold); opacity:.8; border-radius: 2px 2px 0 0;"></div>
+        <span class="fb-label">每天<br>5–7笔</span>
+      </div>
+      <div class="fb-group">
+        <div class="fb-bar" style="height:35px; background: var(--red); opacity:.85; border-radius: 2px 2px 0 0;"></div>
+        <span class="fb-label">每天<br>8–12笔</span>
+      </div>
+      <div class="fb-group">
+        <div class="fb-bar" style="height:18px; background: var(--red); opacity:.9; border-radius: 2px 2px 0 0;"></div>
+        <span class="fb-label">每天<br>12笔以上</span>
+      </div>
+    </div>
+    <div class="freq-axis">
+      <span>↑ 平均每笔质量（信号强度 × 执行准确度）</span>
+      <span>交易频率 →</span>
+    </div>
+    <p class="freq-caption">⬆ 高度示意，非精确数据。核心逻辑：高质量信号本来就稀少，强迫增加频率只能降低每笔的平均质量，同时增加情绪干扰。</p>
+  </div>
+
+  <p class="sh">频率增加时，实际上发生了什么</p>
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-dot teal"></div>
+      <p class="tl-phase">高质量机会出现</p>
+      <p class="tl-title">前两笔：条件明确，执行清晰</p>
+      <p class="tl-body">市场给出明确信号，你的入场条件全部满足，止损位置清晰，盈亏比合理。这种机会一天可能只有 1–3 次。<strong>这是你真正应该参与的交易。</strong></p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot ash"></div>
+      <p class="tl-phase">低质量区间</p>
+      <p class="tl-title">第3–5笔：条件模糊，入场理由开始变软</p>
+      <p class="tl-body">高质量机会已经过了，但你仍在盯盘，开始在较低时间框架寻找信号，或者接受不够完整的形态。每笔交易的理由越来越像"也许是机会"而不是"这就是机会"。</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot ash"></div>
+      <p class="tl-phase">情绪主导期</p>
+      <p class="tl-title">第6笔之后：不是在找机会，是在找"感觉"</p>
+      <p class="tl-body">如果前几笔有亏损，你在"赢回来"。如果前几笔全赢，你在"延续状态"。<strong>无论哪种情绪，你的入场理由都已经不再是市场信号，而是内心状态。</strong>这个阶段的每一笔都是净损耗。</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot red"></div>
+      <p class="tl-phase">结果</p>
+      <p class="tl-title">前几笔赚到的利润被后面的随机交易逐渐侵蚀</p>
+      <p class="tl-body">这是大多数日内交易员的日内曲线模式：上午创新高，下午震荡回撤，收盘时盈利远小于日内峰值，甚至亏损。原因不是策略失效，是<strong>继续交易的决定本身是错误的</strong>。</p>
+    </div>
+  </div>
+
+  <p class="sh">怎么做：建立频率纪律</p>
+  <div class="steps">
+    <div class="step-row">
+      <div class="step-circle teal">1</div>
+      <div>
+        <span class="step-trigger">每天开盘前</span>
+        <p class="step-title">设定当日最大交易笔数，并且写下来</p>
+        <p class="step-desc">不是根据感觉决定今天做几笔，而是提前设定上限。建议从每天 3 笔开始。<strong>配合 MNQ 30-tick 固定 TP 策略的特点，3 笔的上限可以让你专注于最高质量的设置</strong>，而不是把注意力分散在所有可能的信号上。达到上限之后无论市场如何，当日收盘。</p>
+      </div>
+    </div>
+    <div class="step-row">
+      <div class="step-circle teal">2</div>
+      <div>
+        <span class="step-trigger">达到日内利润目标后</span>
+        <p class="step-title">立刻关闭平台，不是"再看看"</p>
+        <p class="step-desc">达到目标之后继续盯盘的最常见结果是：亏掉一部分利润。这不是夸张，是几乎所有职业交易员都经历过的模式。<strong>"再看看"这三个字是日内利润的最大杀手之一。</strong>设定好目标，达到就走，这才是把利润真正装进口袋的方式。</p>
+      </div>
+    </div>
+    <div class="step-row">
+      <div class="step-circle teal">3</div>
+      <div>
+        <span class="step-trigger">每周复盘时</span>
+        <p class="step-title">按"入场序号"统计每笔的盈亏</p>
+        <p class="step-desc">把每天的交易按照入场顺序编号（第1笔、第2笔……），然后统计每个序号的历史平均盈亏。你会清晰地看到：<strong>前1–2笔的平均盈亏，几乎肯定远高于第5笔及以后的平均盈亏</strong>。这个数据会让你在下次想多做一笔的时候，有明确的依据说"不"。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="alert ok">
+    <p class="alert-title">反直觉的数学</p>
+    <p>假设你每天前2笔平均盈利 +$150，第3–5笔平均盈亏接近 -$80，第5笔以后平均亏损 -$120。那么做2笔的日净盈利是 $300；做6笔的日净盈利是 $300 + (-$80×3) + (-$120×1) = $300 - $240 - $120 = -$60。<strong>多交易4笔，每天反而亏 $60 而不是赚 $300。</strong>这不是假设，这是很多交易员真实的数据分布。</p>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     CHAPTER 3 — 反应型交易
+═══════════════════════════════════════════ -->
+<section class="chapter chapter-3" id="ch3">
+  <div class="chapter-header">
+    <div class="ch-eyebrow">
+      <span class="ch-num">三</span>
+      <span class="ch-tag">核心原则</span>
+    </div>
+    <h2 class="ch-title">反应型交易：<em>市场不给机会就不做</em></h2>
+    <p class="ch-subtitle">Brian 和 Desi 都用了同一个词来描述自己的交易风格：reactionary traders。这不是被动，而是一种最高级别的主动——你主动选择只在市场条件最佳时参与。</p>
+  </div>
+
+  <div class="pq">
+    <p class="pq-text">"我们不去预测市场，我们等市场告诉我们该做什么。它不说话，我们就不动。"</p>
+    <span class="pq-cite">— Brian &amp; Desi，Funded Podcast Ep.5</span>
+  </div>
+
+  <p class="sh">什么是反应型交易员</p>
+  <div class="prose">
+    <p>大多数人对"主动"和"被动"的理解是反的。他们认为主动交易员是那种积极找信号、频繁入场的人；被动交易员是保守、犹豫的人。</p>
+    <p>但职业交易员的定义恰恰相反：<strong>真正主动的交易员主动控制自己入场的条件和时机</strong>，而不是被市场的每一次波动牵着走。反应型，意味着你对市场有完整的预设条件清单，只有当市场真实展示出这些条件时，你才做出回应——入场。市场不展示，你不反应，你继续等待。</p>
+    <p>这需要两件事：<strong>一是对"机会"有明确的定义</strong>，不是模糊的"感觉不错"；<strong>二是真正愿意放弃不符合条件的时段</strong>，哪怕那天市场波动很大，也不强行参与。</p>
+  </div>
+
+  <p class="sh">预测型 vs 反应型：根本区别</p>
+  <div class="compare">
+    <div class="cmp-col">
+      <div class="cmp-head old">预测型交易员</div>
+      <div class="cmp-items">
+        <div class="cmp-item old-bg">今天非农数据出来，我认为会涨，提前建仓</div>
+        <div class="cmp-item old-bg">市场已经涨了很多，我认为要回调了，提前做空</div>
+        <div class="cmp-item old-bg">我分析了很多指标，综合判断今天应该是上涨日</div>
+        <div class="cmp-item old-bg">亏损后：我的分析没错，市场还没到位</div>
+        <div class="cmp-item old-bg">成功后：我预测对了，加大仓位继续</div>
+      </div>
+    </div>
+    <div class="cmp-col">
+      <div class="cmp-head new">反应型交易员</div>
+      <div class="cmp-items">
+        <div class="cmp-item new-bg">非农数据出来，市场反应已经确认方向，再评估是否符合入场条件</div>
+        <div class="cmp-item new-bg">市场涨了很多，但还没看到反转结构信号，等待，不预设方向</div>
+        <div class="cmp-item new-bg">不分析今天"应该"怎样，等市场自己展示结构</div>
+        <div class="cmp-item new-bg">亏损后：止损执行，等待下一个符合条件的设置</div>
+        <div class="cmp-item new-bg">成功后：按计划执行，没有感觉的驱动，下一笔仍然等条件</div>
+      </div>
+    </div>
+  </div>
+
+  <p class="sh">反应型交易的决策流程</p>
+  <div class="react-flow">
+    <p class="rf-label">每次入场前的标准流程</p>
+
+    <div class="rf-row">
+      <div class="rf-box market">市场出现波动 / 形成结构</div>
+      <span class="rf-arrow">→</span>
+      <div class="rf-box check">检查：是否满足所有预设入场条件？</div>
+      <p class="rf-note" style="font-size:11px; color: var(--mist);">条件必须提前明确，不能在这一步临时判断</p>
+    </div>
+
+    <div class="rf-row" style="padding-left: 2rem;">
+      <div class="rf-box yes">全部满足 →<br>评估盈亏比</div>
+      <span class="rf-arrow">→</span>
+      <div class="rf-box yes">盈亏比 ≥ 目标 →<br>按规则入场</div>
+      <p class="rf-note" style="font-size:11px; color: var(--mist);">仓位大小按计划，不因感觉调整</p>
+    </div>
+
+    <div class="rf-row" style="padding-left: 2rem;">
+      <div class="rf-box no">条件不满足 → 不入场</div>
+      <span class="rf-arrow">→</span>
+      <div class="rf-box wait">返回等待状态</div>
+      <p class="rf-note" style="font-size:11px; color: var(--mist);">不找替代理由，不降低入场标准</p>
+    </div>
+  </div>
+
+  <p class="sh">为什么"不做"这么难</p>
+  <div class="prose">
+    <p>理论上"不符合条件就不做"非常简单。实际执行中，有几个强烈的心理压力会推着你去"找个理由入场"：</p>
+  </div>
+
+  <div class="card-grid">
+    <div class="card">
+      <span class="card-tag">压力 A</span>
+      <p class="card-title">FOMO：怕错过行情</p>
+      <p class="card-body">市场大幅波动，你站在场外，看着价格运动，感觉自己在损失金钱。这种感觉非常真实，但它是幻觉——<strong>你只有在参与交易时才有盈亏，观察本身不产生亏损</strong>。FOMO 是让你在低质量时机入场的最常见原因。</p>
+    </div>
+    <div class="card">
+      <span class="card-tag">压力 B</span>
+      <p class="card-title">需要"证明自己今天有工作"</p>
+      <p class="card-body">盯了三小时盘什么都没做，感觉浪费时间，于是强迫自己找一笔来做。但<strong>交易的价值不由时间衡量，而由质量衡量</strong>。三小时等待后放弃，是正确的决定，不是失败。</p>
+    </div>
+    <div class="card">
+      <span class="card-tag">压力 C</span>
+      <p class="card-title">规则边缘的"也许"时刻</p>
+      <p class="card-body">这个设置几乎满足条件，只差一点点。在这个时候，大脑会主动找理由"降低标准这一次"，而且找到的理由听起来都很合理。<strong>这个"只差一点"恰恰是最难处理的情况，因为它需要你在高度模糊中做出严格判断</strong>。</p>
+    </div>
+    <div class="card accent-blue">
+      <span class="card-tag">解决方案</span>
+      <p class="card-title">让规则替你回答，不让感觉替你回答</p>
+      <p class="card-body"><strong>把入场条件写成检查清单，每次入场前逐条核对。</strong>如果清单上有任何一条没满足，结论就是"不做"，不需要进一步分析，不需要权衡，这个决定已经在你制定规则的时候做完了。</p>
+    </div>
+  </div>
+
+  <p class="sh">怎么做：建立等待纪律</p>
+  <div class="steps">
+    <div class="step-row">
+      <div class="step-circle blue">1</div>
+      <div>
+        <span class="step-trigger">策略制定阶段</span>
+        <p class="step-title">把所有入场条件写成可以打钩的检查清单</p>
+        <p class="step-desc">不是"市场结构向上"，而是"在 15 分钟图上，价格已经打破 BOS，当前在回调到上一个 FVG 区域内，且回调不超过 50%"——越具体越好。<strong>清单必须具体到可以用"是/否"回答每一条。</strong>模糊的条件是给自己留了降低标准的后门。</p>
+      </div>
+    </div>
+    <div class="step-row">
+      <div class="step-circle blue">2</div>
+      <div>
+        <span class="step-trigger">每次想入场时</span>
+        <p class="step-title">用30秒过一遍检查清单，逐条打钩</p>
+        <p class="step-desc">这个动作只需要 30 秒，但会让你在 30 秒内从"感觉驱动"切换到"规则驱动"。如果你发现自己在某条上犹豫了——"这条应该算满足了吧"——答案是不满足，不入场。<strong>清单的意义在于它的严格性，不是它的参考性。</strong></p>
+      </div>
+    </div>
+    <div class="step-row">
+      <div class="step-circle blue">3</div>
+      <div>
+        <span class="step-trigger">等待时间过长、感觉无聊时</span>
+        <p class="step-title">主动离开屏幕，而不是"再看看"</p>
+        <p class="step-desc">长时间盯盘会让你的大脑开始在噪音中寻找"信号"，因为大脑不喜欢无意义的等待。主动离开屏幕，设定一个提醒，每30分钟回来看一次，其余时间做别的事。<strong>保护你的注意力，就是保护你的执行质量。</strong>你是在等市场，不是在监控市场。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="alert info">
+    <p class="alert-title">等待本身就是一种技能</p>
+    <p>大多数人把等待当成被动行为。职业交易员把等待当成主动管理风险的手段。<strong>你等待的每一分钟，都是在减少低质量入场的概率，都是在保护你的账户不被随机亏损侵蚀。</strong>学会等待，是从业余到职业最重要的一步转变之一。</p>
+  </div>
+</section>
+
+
+<!-- ── 三原则整合：每日执行清单 ── -->
+<section class="chapter" id="checklist" style="border-bottom: none; padding-bottom: 3rem;">
+  <div class="chapter-header">
+    <div class="ch-eyebrow" style="border-left: 3px solid var(--silver); padding-left: .75rem;">
+      <span class="ch-num" style="color: var(--silver);">↓</span>
+      <span class="ch-tag">实操整合</span>
+    </div>
+    <h2 class="ch-title" style="color: var(--white);">三个原则的每日执行清单</h2>
+    <p class="ch-subtitle">知道原则不等于做到原则。以下清单把三个核心原则转化为每日可执行的具体行为。</p>
+  </div>
+
+  <p class="sh">开盘前（15分钟）</p>
+  <ul class="checklist">
+    <li>写下今天最大允许的交易笔数（建议不超过3笔）</li>
+    <li>写下今天的日内盈利目标和最大亏损限额</li>
+    <li>回顾入场条件检查清单，确认我今天要找的是什么形态</li>
+    <li>检查今天的情绪状态：睡眠是否充足？有没有情绪压力？如果状态差，考虑降低仓位或不交易</li>
+  </ul>
+
+  <p class="sh">盘中（每次想入场时）</p>
+  <ul class="checklist">
+    <li>用检查清单核对：所有入场条件是否全部满足（不是"差不多满足"）？</li>
+    <li>确认盈亏比是否达到目标（MNQ 30-tick TP 对应的盈亏比是否合理）？</li>
+    <li>这是今天第几笔交易？有没有超过预设上限？</li>
+    <li>我此刻的入场动机是规则驱动，还是情绪驱动（FOMO / 报复 / 无聊）？</li>
+  </ul>
+
+  <p class="sh">收盘后（10分钟）</p>
+  <ul class="checklist">
+    <li>记录每笔交易的入场序号、盈亏、和当时的情绪状态</li>
+    <li>如果今天有亏损：止损执行了吗？有没有拖延？有没有加仓报复？</li>
+    <li>如果今天有连续盈利：仓位有没有无意识增大？有没有多做了"额外"的交易？</li>
+    <li>今天有没有因为无聊或 FOMO 降低了入场标准？</li>
+    <li>写下一句话总结今天的心理状态（不是交易结果）</li>
+  </ul>
+
+  <!-- Finale Summary -->
+  <div class="finale">
+    <div class="finale-header">
+      <h3 class="finale-title">三个原则的核心逻辑</h3>
+      <span class="finale-tag">总结</span>
+    </div>
+    <div class="finale-body">
+      <div class="finale-col">
+        <span class="finale-num">一</span>
+        <p class="finale-col-title">心理 &gt; 技术</p>
+        <p class="finale-col-body">技术给你正期望值，心理让你实际提取这个期望值。两者缺一不可，但大多数人的短板在心理，不在技术。花时间观察自己的情绪反应，比再研究一个新指标更有价值。</p>
+      </div>
+      <div class="finale-col">
+        <span class="finale-num">二</span>
+        <p class="finale-col-title">少做多赚</p>
+        <p class="finale-col-body">高质量机会本来就稀少。增加交易频率，只会降低平均质量、增加情绪干扰。设定每日交易上限，按"入场序号"追踪历史数据，让数据告诉你几笔之后就该停下来。</p>
+      </div>
+      <div class="finale-col">
+        <span class="finale-num">三</span>
+        <p class="finale-col-title">反应型交易</p>
+        <p class="finale-col-body">你对市场没有预测义务。你只有一个任务：当市场满足你的条件时做出反应，不满足时保持等待。等待是主动管理风险，不是被动懈怠。</p>
+      </div>
+    </div>
+    <div class="finale-footer">
+      这三个原则互相支撑：<strong>心理稳定让你能等待</strong>，<strong>等待让你只做高质量交易</strong>，<strong>减少频率让你的心理负担更轻</strong>。这不是三条独立的建议，而是一个自我强化的系统。
+    </div>
+  </div>
+
+</section>
+
+</div><!-- /wrap -->
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p class="sf-note">本文基于 Funded Podcast Ep.5（Tradeify）中 Brian Stonk 和 Desi Trades 的对话内容，结合期货交易心理学原理扩展撰写。适用于 MNQ / NQ Prop Firm 交易员。</p>
+    <span class="sf-tag">交易心理教学系列</span>
+  </div>
+</footer>
+
+</body>
+</html>
